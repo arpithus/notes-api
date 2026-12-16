@@ -1,0 +1,24 @@
+# notes-api
+
+Notes API built with TypeScript, Express, PostgreSQL, Drizzle ORM and JWT auth.
+
+Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/100-days-of-code) backend track. Phase 1 was [task-api](https://github.com/arpithus/task-api), an in-memory/file-store CRUD API; this phase moves to a real database and authentication.
+
+## Roadmap
+
+- [x] Day 11: project scaffold — Express + TypeScript, `/health`, JSON 404 handler
+- [ ] PostgreSQL + Drizzle schema and migrations (users, notes)
+- [ ] Auth: register/login with hashed passwords and JWT
+- [ ] Notes CRUD scoped to the authenticated user
+- [ ] Pagination, filtering and search
+- [ ] Tests with Vitest
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Then `GET http://localhost:3000/health` returns `{ "status": "ok", "service": "notes-api" }`.
