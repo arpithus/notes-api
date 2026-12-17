@@ -1,0 +1,26 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797480808107,
+      "tag": "0000_init_users_notes",
+      "breakpoints": true
+    }
+  ]
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
