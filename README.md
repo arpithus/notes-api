@@ -7,7 +7,7 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 ## Roadmap
 
 - [x] Day 11: project scaffold — Express + TypeScript, `/health`, JSON 404 handler
-- [ ] PostgreSQL + Drizzle schema and migrations (users, notes)
+- [x] Day 12: PostgreSQL + Drizzle schema (users, notes) and initial migration (`drizzle/0000_init_users_notes.sql`); run `npm run db:migrate` with `DATABASE_URL` set
 - [ ] Auth: register/login with hashed passwords and JWT
 - [ ] Notes CRUD scoped to the authenticated user
 - [ ] Pagination, filtering and search
