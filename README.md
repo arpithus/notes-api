@@ -9,7 +9,7 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 - [x] Day 11: project scaffold — Express + TypeScript, `/health`, JSON 404 handler
 - [x] Day 12: PostgreSQL + Drizzle schema (users, notes) and initial migration (`drizzle/0000_init_users_notes.sql`); run `npm run db:migrate` with `DATABASE_URL` set
 - [x] Day 13: Auth — register/login (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`), scrypt password hashing, HS256 JWT (7-day expiry), `requireAuth` middleware
-- [ ] Notes CRUD scoped to the authenticated user
+- [x] Day 14: Notes CRUD scoped to the authenticated user (`POST/GET/PATCH/DELETE /notes`, other users' notes return 404)
 - [ ] Pagination, filtering and search
 - [ ] Tests with Vitest
 
