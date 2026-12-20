@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
@@ -47,13 +47,52 @@ notesRouter.post("/", async (req: AuthedRequest, res) => {
   res.status(201).json({ note });
 });
 
+// GET /notes?limit=&offset=&q=&sort=
+// - limit: 1-100, default 20. offset: >= 0, default 0.
+// - q: case-insensitive substring match on title OR body.
+// - sort: "updated" (default, newest first) or "created" (oldest first).
+// Invalid values are a 400, never silently clamped — the client should
+// know its request was wrong instead of paging over different data.
+const listQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+  q: z.string().trim().max(200).optional(),
+  sort: z.enum(["updated", "created"]).default("updated"),
+});
+
 notesRouter.get("/", async (req: AuthedRequest, res) => {
-  const rows = await db
-    .select()
-    .from(notes)
-    .where(eq(notes.userId, req.user!.sub))
-    .orderBy(desc(notes.updatedAt));
-  res.json({ notes: rows });
+  const parsed = listQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid query (limit 1-100, offset >= 0, sort updated|created)",
+    });
+    return;
+  }
+  const { limit, offset, q, sort } = parsed.data;
+
+  // Escape LIKE wildcards so a q of "100%" matches literally, not as a pattern.
+  const pattern = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : undefined;
+  // Search stays inside the user scope: the OR is grouped, then ANDed
+  // with userId, so q can never surface another user's notes.
+  const where = pattern
+    ? and(
+        eq(notes.userId, req.user!.sub),
+        or(ilike(notes.title, pattern), ilike(notes.body, pattern)),
+      )
+    : eq(notes.userId, req.user!.sub);
+
+  const [rows, [{ total }]] = await Promise.all([
+    db
+      .select()
+      .from(notes)
+      .where(where)
+      .orderBy(sort === "created" ? asc(notes.createdAt) : desc(notes.updatedAt))
+      .limit(limit)
+      .offset(offset),
+    db.select({ total: count() }).from(notes).where(where),
+  ]);
+
+  res.json({ notes: rows, total, limit, offset });
 });
 
 notesRouter.get("/:id", async (req: AuthedRequest, res) => {
