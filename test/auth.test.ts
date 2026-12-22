@@ -45,3 +45,27 @@ describe("JWT", () => {
     expect(verifyToken("")).toBeNull();
   });
 });
+
+describe("JWT expiry and secret", () => {
+  it("rejects an expired token", () => {
+    const token = signToken({ id: 7, email: "arpit@example.com" });
+    const realNow = Date.now;
+    // Tokens live for 7 days; jump 8 days ahead so exp is in the past.
+    Date.now = () => realNow() + 8 * 24 * 60 * 60 * 1000;
+    try {
+      expect(verifyToken(token)).toBeNull();
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
+  it("rejects a token verified with a different secret", () => {
+    const token = signToken({ id: 7, email: "arpit@example.com" });
+    process.env.JWT_SECRET = "a-different-secret";
+    try {
+      expect(verifyToken(token)).toBeNull();
+    } finally {
+      process.env.JWT_SECRET = "test-secret";
+    }
+  });
+});
