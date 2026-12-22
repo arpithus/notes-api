@@ -10,8 +10,9 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 - [x] Day 12: PostgreSQL + Drizzle schema (users, notes) and initial migration (`drizzle/0000_init_users_notes.sql`); run `npm run db:migrate` with `DATABASE_URL` set
 - [x] Day 13: Auth — register/login (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`), scrypt password hashing, HS256 JWT (7-day expiry), `requireAuth` middleware
 - [x] Day 14: Notes CRUD scoped to the authenticated user (`POST/GET/PATCH/DELETE /notes`, other users' notes return 404)
-- [ ] Pagination, filtering and search
-- [ ] Tests with Vitest
+- [x] Day 15: Pagination, filtering and search on GET /notes (limit/offset, title/content search, createdAt sorting)
+- [x] Day 16: Tests with Vitest for auth (password hashing, JWT sign/verify, tampered-token rejection)
+- [x] Day 17: Auth test coverage for expired tokens and wrong-secret verification
 
 ## Run locally
 
