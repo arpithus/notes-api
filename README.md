@@ -13,6 +13,7 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 - [x] Day 15: Pagination, filtering and search on GET /notes (limit/offset, title/content search, createdAt sorting)
 - [x] Day 16: Tests with Vitest for auth (password hashing, JWT sign/verify, tampered-token rejection)
 - [x] Day 17: Auth test coverage for expired tokens and wrong-secret verification
+- [x] Day 18: Notes validation schemas extracted to `src/notes/schemas.ts` with unit tests (create/update/list-query), so they test without a database
 
 ## Run locally
 
