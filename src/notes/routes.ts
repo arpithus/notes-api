@@ -1,23 +1,13 @@
 import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { Router } from "express";
-import { z } from "zod";
 import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
 import { db } from "../db/index.js";
 import { notes } from "../db/schema.js";
-
-const createNoteSchema = z.object({
-  title: z.string().trim().min(1).max(200),
-  body: z.string().max(10_000).default(""),
-});
-
-const updateNoteSchema = z
-  .object({
-    title: z.string().trim().min(1).max(200).optional(),
-    body: z.string().max(10_000).optional(),
-  })
-  .refine((value) => value.title !== undefined || value.body !== undefined, {
-    message: "Provide title and/or body",
-  });
+import {
+  createNoteSchema,
+  listQuerySchema,
+  updateNoteSchema,
+} from "./schemas.js";
 
 function parseNoteId(raw: string | string[]): number | null {
   const id = Number(Array.isArray(raw) ? raw[0] : raw);
@@ -45,19 +35,6 @@ notesRouter.post("/", async (req: AuthedRequest, res) => {
     .values({ userId: req.user!.sub, ...parsed.data })
     .returning();
   res.status(201).json({ note });
-});
-
-// GET /notes?limit=&offset=&q=&sort=
-// - limit: 1-100, default 20. offset: >= 0, default 0.
-// - q: case-insensitive substring match on title OR body.
-// - sort: "updated" (default, newest first) or "created" (oldest first).
-// Invalid values are a 400, never silently clamped — the client should
-// know its request was wrong instead of paging over different data.
-const listQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-  offset: z.coerce.number().int().min(0).default(0),
-  q: z.string().trim().max(200).optional(),
-  sort: z.enum(["updated", "created"]).default("updated"),
 });
 
 notesRouter.get("/", async (req: AuthedRequest, res) => {
