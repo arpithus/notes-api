@@ -1,6 +1,7 @@
 import express from "express";
 import { authRouter } from "./auth/routes.js";
 import { notesRouter } from "./notes/routes.js";
+import { rateLimit } from "./middleware/rate-limit.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
@@ -11,7 +12,7 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "notes-api" });
 });
 
-app.use("/auth", authRouter);
+app.use("/auth", rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }), authRouter);
 app.use("/notes", notesRouter);
 
 app.use((_req, res) => {
