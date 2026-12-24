@@ -15,6 +15,8 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 - [x] Day 17: Auth test coverage for expired tokens and wrong-secret verification
 - [x] Day 18: Notes validation schemas extracted to `src/notes/schemas.ts` with unit tests (create/update/list-query), so they test without a database
 
+- [x] Day 19: In-memory rate limiting on /auth (100 requests / 15 min per IP, 429 + Retry-After) with unit tests
+
 ## Run locally
 
 ```bash
