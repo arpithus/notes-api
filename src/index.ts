@@ -2,10 +2,12 @@ import express from "express";
 import { authRouter } from "./auth/routes.js";
 import { notesRouter } from "./notes/routes.js";
 import { rateLimit } from "./middleware/rate-limit.js";
+import { requestLog } from "./middleware/request-log.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
 
+app.use(requestLog);
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
