@@ -4,9 +4,10 @@ import { notesRouter } from "./notes/routes.js";
 import { rateLimit } from "./middleware/rate-limit.js";
 import { requestLog } from "./middleware/request-log.js";
 import { securityHeaders } from "./middleware/security-headers.js";
+import { parseEnv } from "./env.js";
 
 const app = express();
-const port = Number(process.env.PORT ?? 3000);
+const { PORT: port } = parseEnv(process.env);
 
 app.use(securityHeaders);
 app.use(requestLog);
