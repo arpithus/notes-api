@@ -19,6 +19,8 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 - [x] Day 20: Request-id + structured JSON request logging middleware (`X-Request-Id` honoured/echoed, one log line per request) with unit tests
 - [x] Day 21: Security-headers middleware (nosniff, frame denial + CSP `default-src 'none'`, no-referrer, same-origin resource policy, `Cache-Control: no-store`) with unit tests
 
+- [x] Day 22: Environment validation at startup (`src/env.ts`, Zod) — PORT/DATABASE_URL/JWT_SECRET checked once, every problem listed together, with unit tests
+
 ## Run locally
 
 ```bash
