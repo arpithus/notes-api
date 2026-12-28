@@ -4,6 +4,7 @@ import { notesRouter } from "./notes/routes.js";
 import { rateLimit } from "./middleware/rate-limit.js";
 import { requestLog } from "./middleware/request-log.js";
 import { securityHeaders } from "./middleware/security-headers.js";
+import { errorHandler } from "./middleware/error-handler.js";
 import { parseEnv } from "./env.js";
 
 const app = express();
@@ -23,6 +24,8 @@ app.use("/notes", notesRouter);
 app.use((_req, res) => {
   res.status(404).json({ error: "Not found" });
 });
+
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`notes-api listening on http://localhost:${port}`);
