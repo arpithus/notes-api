@@ -20,6 +20,7 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 - [x] Day 21: Security-headers middleware (nosniff, frame denial + CSP `default-src 'none'`, no-referrer, same-origin resource policy, `Cache-Control: no-store`) with unit tests
 
 - [x] Day 22: Environment validation at startup (`src/env.ts`, Zod) — PORT/DATABASE_URL/JWT_SECRET checked once, every problem listed together, with unit tests
+- [x] Day 23: Central JSON error handler (`src/middleware/error-handler.ts`) — malformed JSON is a 400, unknown errors a generic 500 with the real error logged server-side only, with unit tests
 
 ## Run locally
 
