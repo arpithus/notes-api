@@ -6,6 +6,8 @@ import { requestLog } from "./middleware/request-log.js";
 import { securityHeaders } from "./middleware/security-headers.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { parseEnv } from "./env.js";
+import { pool } from "./db/index.js";
+import { createShutdownHandler } from "./shutdown.js";
 
 const app = express();
 const { PORT: port } = parseEnv(process.env);
@@ -27,6 +29,16 @@ app.use((_req, res) => {
 
 app.use(errorHandler);
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`notes-api listening on http://localhost:${port}`);
 });
+
+const shutdown = createShutdownHandler({
+  closeServer: () =>
+    new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    ),
+  closePool: () => pool.end(),
+});
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));
