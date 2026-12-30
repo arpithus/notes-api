@@ -20,8 +20,9 @@ Phase 2 (Days 11–25) of my [100 Days of GitHub](https://github.com/arpithus/10
 - [x] Day 21: Security-headers middleware (nosniff, frame denial + CSP `default-src 'none'`, no-referrer, same-origin resource policy, `Cache-Control: no-store`) with unit tests
 
 - [x] Day 22: Environment validation at startup (`src/env.ts`, Zod) — PORT/DATABASE_URL/JWT_SECRET checked once, every problem listed together, with unit tests
-- [x] Day 24: Graceful shutdown (`src/shutdown.ts`) — SIGTERM/SIGINT close the HTTP server then the pg pool, second signal/timeout forces exit, with unit tests
 - [x] Day 23: Central JSON error handler (`src/middleware/error-handler.ts`) — malformed JSON is a 400, unknown errors a generic 500 with the real error logged server-side only, with unit tests
+- [x] Day 24: Graceful shutdown (`src/shutdown.ts`) — SIGTERM/SIGINT close the HTTP server then the pg pool, second signal/timeout forces exit, with unit tests
+- [x] Day 25: Phase 2 wrap-up — API reference and architecture notes below; phase 3 (chat-api: WebSockets + Redis) starts Day 26
 
 ## Run locally
 
@@ -32,3 +33,44 @@ npm run dev
 ```
 
 Then `GET http://localhost:3000/health` returns `{ "status": "ok", "service": "notes-api" }`.
+
+## API reference
+
+All `/notes` routes and `GET /auth/me` require `Authorization: Bearer <JWT>`.
+Notes are scoped to the authenticated user: another user's note returns 404,
+not 403, so existence is not leaked.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/health` | `{ "status": "ok", "service": "notes-api" }` |
+| POST | `/auth/register` | Create account (scrypt-hashed password), returns a JWT |
+| POST | `/auth/login` | Log in, returns a JWT (HS256, 7-day expiry) |
+| GET | `/auth/me` | Current user from the JWT |
+| POST | `/notes` | Create a note |
+| GET | `/notes` | List own notes — `limit` (1–100, default 20), `offset`, `q` title/content search, `sort=updated\|created`; response includes `total` |
+| GET | `/notes/:id` | Get one own note |
+| PATCH | `/notes/:id` | Update one own note |
+| DELETE | `/notes/:id` | Delete one own note |
+
+Errors are JSON. Malformed JSON bodies are a 400; unknown errors are a
+generic 500 with the real error logged server-side only. `/auth` is rate
+limited to 100 requests / 15 min / IP (429 + `Retry-After`).
+
+## Architecture
+
+- `src/env.ts` — environment validated once at startup (Zod): `PORT`,
+  `DATABASE_URL`, `JWT_SECRET`; every problem is listed together.
+- `src/db/` — Drizzle schema (`users`, `notes` with FK cascade) + pg pool.
+- `src/auth/` — scrypt password hashing, HS256 JWT sign/verify, `requireAuth`.
+- `src/notes/` — user-scoped CRUD; validation schemas in `schemas.ts` so
+  they unit-test without a database.
+- `src/middleware/` — security headers, request-id + JSON request logging,
+  rate limiting, central error handler.
+- `src/shutdown.ts` — SIGTERM/SIGINT close the HTTP server, then the pool.
+
+## Tests
+
+```bash
+npm test        # Vitest unit tests (no database needed)
+npm run typecheck
+```
